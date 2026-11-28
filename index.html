@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,60 +7,185 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #f4f6f8; color: #1f2937; padding: 20px; }
-    .container { max-width: 820px; margin: 0 auto; }
-    .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 18px; }
-    h1, h2 { margin-top: 0; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    :root {
+      --bg: #0b0f19;
+      --surface: #131926;
+      --surface-hover: #1a2234;
+      --input-bg: #0e1420;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --income: #34d399;
+      --income-bg: rgba(52, 211, 153, 0.12);
+      --expense: #f87171;
+      --expense-bg: rgba(248, 113, 113, 0.12);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --input-bg: #ffffff;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --income: #059669;
+      --income-bg: rgba(5, 150, 105, 0.1);
+      --expense: #dc2626;
+      --expense-bg: rgba(220, 38, 38, 0.1);
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px 48px; transition: background 0.2s, color 0.2s; }
+    .container { max-width: 860px; margin: 0 auto; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+    h2 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 14px; }
+
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
     .topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
-    .stat { background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    .stat small { color: #6b7280; display: block; margin-bottom: 4px; }
-    .stat strong { font-size: 1.3rem; }
-    .income { color: #059669; }
-    .expense { color: #dc2626; }
-    form { display: grid; gap: 10px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 15px; width: 100%; background: #fff; }
-    button { background: #2563eb; color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    button:hover { background: #1d4ed8; }
-    .btn-secondary { background: #e5e7eb; color: #1f2937; width: auto; padding: 8px 14px; font-size: 14px; }
-    .btn-secondary:hover { background: #d1d5db; }
-    .btn-icon { background: transparent; color: #6b7280; width: auto; padding: 4px 8px; font-size: 14px; border: 1px solid #e5e7eb; }
-    .btn-icon:hover { background: #f3f4f6; color: #111827; }
-    .btn-delete:hover { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
-    .chart-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
-    .chart-wrap { max-width: 280px; margin: 0 auto; }
-    .cat-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
-    .cat-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-    .cat-row:hover { background: #f3f4f6; }
-    .cat-row.active { background: #eff6ff; outline: 1px solid #93c5fd; }
-    .cat-left { display: flex; align-items: center; gap: 8px; }
+
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); opacity: 0.7; }
+    .stat.stat-income::before { background: var(--income); }
+    .stat.stat-expense::before { background: var(--expense); }
+    .stat small { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 6px; }
+    .stat strong { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+
+    .income { color: var(--income); }
+    .expense { color: var(--expense); }
+
+    form { display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+    input, select, button {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-size: 14px;
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18); }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:active { transform: scale(0.99); }
+
+    .btn-secondary {
+      background: var(--surface-hover);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      width: auto;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .btn-secondary:hover { border-color: var(--accent); background: var(--surface-hover); }
+
+    .btn-icon {
+      background: transparent;
+      color: var(--muted);
+      width: auto;
+      padding: 5px 10px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .btn-icon:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+    .btn-delete:hover { color: var(--expense); border-color: rgba(248, 113, 113, 0.4); background: var(--expense-bg); }
+
+    .chart-grid { display: grid; grid-template-columns: 260px 1fr; gap: 24px; align-items: center; }
+    .chart-wrap { max-width: 260px; margin: 0 auto; }
+    .cat-list { display: flex; flex-direction: column; gap: 4px; max-height: 290px; overflow-y: auto; padding-right: 4px; }
+    .cat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 13.5px;
+      border: 1px solid transparent; transition: background 0.15s;
+    }
+    .cat-row:hover { background: var(--surface-hover); }
+    .cat-row.active { background: rgba(59, 130, 246, 0.14); border-color: rgba(59, 130, 246, 0.45); }
+    .cat-left { display: flex; align-items: center; gap: 10px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .cat-pct { color: #6b7280; font-size: 12px; margin-left: 6px; }
-    .list-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .tx-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #f3f4f6; }
+    .cat-amt { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .cat-pct { color: var(--muted); font-size: 12px; margin-left: 8px; font-variant-numeric: tabular-nums; }
+
+    .list-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 6px; border-bottom: 1px solid var(--border); transition: background 0.15s; border-radius: 8px; }
+    .tx-item:hover { background: var(--surface-hover); }
     .tx-item:last-child { border-bottom: none; }
-    .tx-meta { font-size: 13px; color: #6b7280; }
-    .tx-right { display: flex; align-items: center; gap: 8px; font-weight: 600; flex-shrink: 0; }
-    .error { color: #dc2626; font-size: 14px; margin-top: 8px; }
-    .success { color: #059669; font-size: 14px; margin-top: 8px; }
+    .tx-cat { font-weight: 600; font-size: 14.5px; }
+    .tx-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .tx-right { display: flex; align-items: center; gap: 8px; font-weight: 600; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .badge-amt { padding: 4px 10px; border-radius: 999px; font-size: 13.5px; }
+    .badge-income { background: var(--income-bg); color: var(--income); }
+    .badge-expense { background: var(--expense-bg); color: var(--expense); }
+
+    .auth-card { max-width: 420px; margin: 60px auto; }
+    .error { color: var(--expense); font-size: 13.5px; margin-top: 8px; }
+    .success { color: var(--income); font-size: 13.5px; margin-top: 8px; }
     .hidden { display: none; }
-    .preview-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; overflow-x: auto; display: block; }
-    .preview-table th, .preview-table td { border: 1px solid #e5e7eb; padding: 6px 8px; text-align: left; white-space: nowrap; }
-    .preview-table th { background: #f9fafb; }
-    label { font-size: 13px; color: #4b5563; display: block; margin-bottom: 4px; }
-    @media (max-width: 680px) { .summary, .row, .row-3, .chart-grid { grid-template-columns: 1fr; } }
+
+    .preview-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 12px 0; overflow-x: auto; display: block; }
+    .preview-table th, .preview-table td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; white-space: nowrap; }
+    .preview-table th { background: var(--surface-hover); color: var(--muted); }
+    label { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 5px; }
+
+    @media (max-width: 680px) {
+      .summary, .row, .row-3, .chart-grid { grid-template-columns: 1fr; }
+      .stat strong { font-size: 1.3rem; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <!-- LOGIN SCREEN -->
-    <div id="auth-section" class="card">
-      <h1>My Finance Tracker</h1>
-      <p style="color:#6b7280;">Sign in to sync your expenses and income across all devices.</p>
+    <div id="auth-section" class="card auth-card">
+      <div class="topbar" style="margin-bottom:8px;">
+        <h1>My Finance Tracker</h1>
+        <button id="theme-btn-auth" class="btn-secondary" title="Toggle theme">☀️</button>
+      </div>
+      <p style="color:var(--muted); font-size:14px; margin-top:0; margin-bottom:18px;">
+        Sign in to sync your expenses and income across all devices.
+      </p>
       <form id="login-form">
         <input type="email" id="email" placeholder="Email" required />
         <input type="password" id="password" placeholder="Password" required />
@@ -72,24 +197,25 @@
     <!-- MAIN APP -->
     <div id="app-section" class="hidden">
       <div class="topbar">
-        <h1 style="margin:0;">My Finance Tracker</h1>
+        <h1>My Finance Tracker</h1>
         <div class="topbar-actions">
           <select id="month-filter" style="width:auto;"></select>
           <button id="export-btn" class="btn-secondary">Export CSV</button>
           <button id="toggle-import-btn" class="btn-secondary">Import CSV</button>
+          <button id="theme-btn" class="btn-secondary" title="Toggle Light/Dark Mode">☀️</button>
           <button id="logout-btn" class="btn-secondary">Log Out</button>
         </div>
       </div>
 
       <div class="summary">
         <div class="stat"><small>Balance</small><strong id="balance">RM 0.00</strong></div>
-        <div class="stat"><small>Total Income</small><strong id="total-income" class="income">RM 0.00</strong></div>
-        <div class="stat"><small>Total Expenses</small><strong id="total-expense" class="expense">RM 0.00</strong></div>
+        <div class="stat stat-income"><small>Total Income</small><strong id="total-income" class="income">RM 0.00</strong></div>
+        <div class="stat stat-expense"><small>Total Expenses</small><strong id="total-expense" class="expense">RM 0.00</strong></div>
       </div>
 
       <!-- IMPORT CSV PANEL -->
       <div id="import-card" class="card hidden">
-        <div class="topbar" style="margin-bottom:8px;">
+        <div class="topbar" style="margin-bottom:10px;">
           <h2 style="margin:0;">Import from Another App (CSV)</h2>
           <button id="close-import-btn" class="btn-secondary">Close</button>
         </div>
@@ -137,11 +263,11 @@
 
       <!-- SPENDING CHART + RANKED BREAKDOWN -->
       <div class="card">
-        <div class="topbar" style="margin-bottom:12px;">
+        <div class="topbar" style="margin-bottom:14px;">
           <h2 style="margin:0;">Spending by Category</h2>
           <button id="clear-cat-btn" class="btn-secondary hidden">Show All Categories</button>
         </div>
-        <div id="chart-empty" style="color:#6b7280; font-size:14px;">No expenses in this period yet.</div>
+        <div id="chart-empty" style="color:var(--muted); font-size:14px;">No expenses in this period yet.</div>
         <div id="chart-grid" class="chart-grid hidden">
           <div class="chart-wrap"><canvas id="expense-chart"></canvas></div>
           <div id="category-breakdown" class="cat-list"></div>
@@ -166,6 +292,24 @@
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // Theme handling (defaults to dark mode)
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+      const icon = theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('theme-btn').textContent = icon;
+      document.getElementById('theme-btn-auth').textContent = icon;
+      if (allTransactions.length) renderView();
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    document.getElementById('theme-btn').addEventListener('click', toggleTheme);
+    document.getElementById('theme-btn-auth').addEventListener('click', toggleTheme);
+
     const DEFAULT_CATEGORIES = {
       expense: [
         'Food & Drink', 'Groceries', 'Bills & Fees', 'Toll', 'Fuel', 'Shopping',
@@ -178,10 +322,10 @@
     };
 
     const CHART_COLORS = [
-      '#2563eb', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899',
-      '#14b8a6', '#f97316', '#6366f1', '#84cc16', '#06b6d4', '#e11d48',
-      '#a855f7', '#0ea5e9', '#d97706', '#22c55e', '#f43f5e', '#3b82f6',
-      '#64748b', '#7c3aed', '#059669', '#ea580c', '#0284c7', '#be123c'
+      '#3b82f6', '#f87171', '#34d399', '#fbbf24', '#a78bfa', '#f472b6',
+      '#2dd4bf', '#fb923c', '#818cf8', '#a3e635', '#22d3ee', '#fb7185',
+      '#c084fc', '#38bdf8', '#f59e0b', '#4ade80', '#e879f9', '#60a5fa',
+      '#94a3b8', '#8b5cf6', '#10b981', '#f97316', '#0ea5e9', '#f43f5e'
     ];
 
     let currentUser = null;
@@ -202,6 +346,7 @@
     const categoryCustom = document.getElementById('category-custom');
     const searchInput = document.getElementById('search-input');
 
+    applyTheme(localStorage.getItem('theme') || 'dark');
     document.getElementById('date').value = new Date().toISOString().split('T')[0];
 
     function formatRM(num) {
@@ -378,18 +523,18 @@
         : `Transactions (${visible.length})`;
 
       if (visible.length === 0) {
-        txList.innerHTML = '<p style="color:#6b7280;">No matching transactions.</p>';
+        txList.innerHTML = '<p style="color:var(--muted);">No matching transactions.</p>';
         return;
       }
 
       txList.innerHTML = visible.map(tx => `
         <div class="tx-item">
           <div>
-            <strong>${escapeHtml(tx.category)}</strong>
+            <div class="tx-cat">${escapeHtml(tx.category)}</div>
             <div class="tx-meta">${escapeHtml(tx.date)}${tx.note ? ' · ' + escapeHtml(tx.note) : ''}</div>
           </div>
           <div class="tx-right">
-            <span class="${tx.type === 'income' ? 'income' : 'expense'}">
+            <span class="badge-amt ${tx.type === 'income' ? 'badge-income' : 'badge-expense'}">
               ${tx.type === 'income' ? '+' : '-'}${formatRM(tx.amount)}
             </span>
             <button class="btn-icon" onclick="startEdit(${tx.id})">Edit</button>
@@ -419,11 +564,16 @@
       const labels = sorted.map(([cat]) => cat);
       const values = sorted.map(([, amt]) => amt);
       const colors = labels.map((_, i) => CHART_COLORS[i % CHART_COLORS.length]);
+      const surfaceColor = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
 
       expenseChart = new Chart(document.getElementById('expense-chart'), {
         type: 'doughnut',
-        data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 2 }] },
+        data: {
+          labels,
+          datasets: [{ data: values, backgroundColor: colors, borderColor: surfaceColor, borderWidth: 2, hoverOffset: 6 }]
+        },
         options: {
+          cutout: '64%',
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -445,7 +595,7 @@
               <span>${escapeHtml(cat)}</span>
             </div>
             <div>
-              <strong>${formatRM(amt)}</strong>
+              <span class="cat-amt">${formatRM(amt)}</span>
               <span class="cat-pct">${pct}%</span>
             </div>
           </div>`;
@@ -665,7 +815,7 @@
         return;
       }
 
-      importStatus.innerHTML = `<p style="color:#4b5563;">Importing ${records.length} transactions...</p>`;
+      importStatus.innerHTML = `<p style="color:var(--muted);">Importing ${records.length} transactions...</p>`;
       for (let i = 0; i < records.length; i += 100) {
         const { error } = await supabaseClient.from('transactions').insert(records.slice(i, i + 100));
         if (error) {
